@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Detectives Digitales</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--good:#16a34a;--bad:#dc2626}
+    body{font-family:Inter, system-ui, -apple-system,'Segoe UI',Roboto,Arial;background:linear-gradient(180deg,#071025 0%,#0f1724 100%);color:#e6eef6;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}
+    .app{width:100%;max-width:820px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:20px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    h1{margin:0 0 6px 0;font-size:20px}
+    p.lead{margin:0 0 14px 0;color:var(--muted)}
+    .meta{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .chip{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:999px;font-weight:600}
+    .card{background:var(--card);padding:16px;border-radius:10px;margin-bottom:12px}
+    .scenario{text-align:left}
+    .question{font-weight:700;margin-bottom:8px}
+    .choices{display:grid;grid-template-columns:1fr;gap:10px}
+    button.choice{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:12px;border-radius:8px;color:inherit;cursor:pointer;text-align:left}
+    button.choice:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .status{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+    .points{background:#07172a;padding:8px 12px;border-radius:8px}
+    .lives{display:flex;gap:6px}
+    .heart{color:#ef4444;font-weight:900}
+    .explain{margin-top:12px;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;color:var(--muted)}
+    .good{color:var(--good);font-weight:700}
+    .bad{color:var(--bad);font-weight:700}
+    .controls{display:flex;gap:10px;margin-top:12px}
+    .btn{background:var(--accent);border:none;padding:10px 12px;border-radius:8px;color:#042024;cursor:pointer;font-weight:700}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+    @media(min-width:680px){.choices{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <main class="app" role="main">
+    <header>
+      <h1>🕵️‍♀️ Detectives Digitales</h1>
+      <p class="lead">Juego interactivo para aprender sobre grooming y cultura digital. Tenés 3 vidas. Cada respuesta correcta suma +10 puntos.</p>
+      <div class="meta">
+        <div class="chip">Edad: 12+</div>
+        <div class="chip">5 escenarios</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="status">
+        <div class="points">Puntos: <span id="points">0</span></div>
+        <div class="lives">Vidas: <span id="lives"></span></div>
+      </div>
+      <div id="game" class="scenario"></div>
+      <div class="controls">
+        <button class="btn secondary" id="restart">Reiniciar juego</button>
+      </div>
+    </section>
+
+    <footer>Consejo: si algo online te hace sentir incómodo, hablá con un adulto de confianza. Este juego es educativo.</footer>
+  </main>
+
+<script>
+const scenarios = [
+  {
+    q:'En un juego online un jugador nuevo te manda mensaje privado y te pide una foto para verificar que sos real.',
+    choices:[
+      {t:'Le envío una selfie sin pensar.',good:false,explain:'Enviar fotos a desconocidos puede exponer tu imagen y permitir contactos peligrosos.'},
+      {t:'Le digo que no mando fotos y sigo jugando.',good:true,explain:'Negarte protege tu privacidad. No compartir imágenes con desconocidos es seguro.'},
+      {t:'Lo bloqueo y le cuento a un adulto o moderador.',good:true,explain:'Bloquear y pedir ayuda es aún más seguro; reportar es buena acción.'}
+    ]
+  },
+  {
+    q:'Alguien que no conocés en redes te ofrece dinero si le das información personal (dirección y colegio).',
+    choices:[
+      {t:'Le doy los datos, parece confiable.',good:false,explain:'Nunca compartas datos personales. Puede ser un intento de localizarte o extorsionarte.'},
+      {t:'Ignoro, bloqueo y se lo cuento a mis padres.',good:true,explain:'Bloquear y contar a un adulto protege y permite tomar medidas.'},
+      {t:'Le doy datos falsos por diversión.',good:false,explain:'Aunque no sean reales, jugar con información personal puede empeorar la situación.'}
+    ]
+  },
+  {
+    q:'Un contacto te pide que abras un enlace que “muestra algo impresionante”.',
+    choices:[
+      {t:'Hago clic para ver de qué se trata.',good:false,explain:'Enlaces desconocidos pueden contener virus o fraudes.'},
+      {t:'Le pido más info y lo ignoro si no me convence.',good:true,explain:'Tener dudas y no abrir enlaces es prudente.'},
+      {t:'Lo comparto con amigos para que vean.',good:false,explain:'Compartir enlaces sospechosos puede propagar riesgos.'}
+    ]
+  },
+  {
+    q:'Alguien mayor te manda regalos virtuales y pide fotos íntimas.',
+    choices:[
+      {t:'Le mando fotos porque me insiste.',good:false,explain:'Pedir o enviar fotos íntimas es abuso y una señal de grooming.'},
+      {t:'Le digo que no, lo bloqueo y aviso a un adulto.',good:true,explain:'Rechazar, bloquear y avisar son las acciones seguras.'},
+      {t:'Acepto pero luego no cuento nada.',good:false,explain:'Guardar el secreto protege al agresor. Pedir ayuda es necesario.'}
+    ]
+  },
+  {
+    q:'Recibís un mensaje que parece de un amigo, pero pide guardar un secreto.',
+    choices:[
+      {t:'Confío y guardo el secreto.',good:false,explain:'Pedir secreto es señal de manipulación. Confirmá identidad y contá a un adulto.'},
+      {t:'Le pregunto en persona o lo bloqueo si dudo.',good:true,explain:'Verificar y contar a un adulto es prudente y seguro.'},
+      {t:'Sigo la charla por curiosidad.',good:false,explain:'Ignorar no resuelve el riesgo; pedir ayuda es mejor.'}
+    ]
+  }
+];
+
+let state={index:0,points:0,lives:3};
+
+function renderLives(){
+  const el=document.getElementById('lives');
+  el.innerHTML='';
+  for(let i=0;i<state.lives;i++)el.innerHTML+='<span class="heart">❤️</span>';
+}
+
+function render(){
+  const g=document.getElementById('game');
+  if(state.lives<=0){
+    g.innerHTML=`<div class="question">Juego terminado</div><div class="explain">Perdiste todas las vidas. Puntos finales: <strong>${state.points}</strong>.</div>`;
+    return;
+  }
+  if(state.index>=scenarios.length){
+    g.innerHTML=`<div class="question">Completaste la misión 🎉</div><div class="explain">Puntos finales: <strong>${state.points}</strong>. Vidas restantes: ${state.lives}.</div>`;
+    return;
+  }
+  const s=scenarios[state.index];
+  let html=`<div class="question">Escenario ${state.index+1}: ${s.q}</div><div class="choices">`;
+  s.choices.forEach((c,i)=>{
+    html+=`<button class="choice" data-i="${i}">${String.fromCharCode(65+i)}. ${c.t}</button>`;
+  });
+  html+='</div><div id="explain"></div>';
+  g.innerHTML=html;
+  document.querySelectorAll('button.choice').forEach(b=>b.addEventListener('click',onChoose));
+}
+
+function onChoose(ev){
+  const i=+ev.currentTarget.dataset.i;
+  const s=scenarios[state.index];
+  const c=s.choices[i];
+  const expEl=document.getElementById('explain');
+  if(c.good){
+    state.points+=10;
+    expEl.innerHTML=`<div class="explain"><span class="good">Buena decisión.</span> ${c.explain}</div>`;
+  }else{
+    state.lives-=1;
+    expEl.innerHTML=`<div class="explain"><span class="bad">Decisión riesgosa.</span> ${c.explain}</div>`;
+  }
+  document.getElementById('points').textContent=state.points;
+  renderLives();
+  setTimeout(()=>{state.index+=1;render();},1400);
+}
+
+document.getElementById('restart').addEventListener('click',()=>{
+  state={index:0,points:0,lives:3};
+  document.getElementById('points').textContent='0';
+  renderLives();
+  render();
+});
+
+renderLives();render();
+</script>
+</body>
+</html>
+</html>
